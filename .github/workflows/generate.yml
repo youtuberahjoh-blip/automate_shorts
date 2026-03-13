@@ -1,0 +1,42 @@
+name: Generate YouTube Shorts
+
+on:
+  schedule:
+    # Run automatically every 6 hours
+    - cron: '0 */6 * * *'
+  # Allow manual testing from the Actions tab
+  workflow_dispatch:
+
+jobs:
+  generate-video:
+    runs-on: ubuntu-latest
+    
+    # We enforce a timeout limit of 5 minutes as required
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          
+          # Optional: install typical linux fonts if needed
+          # sudo apt-get update && sudo apt-get install -y ttf-mscorefonts-installer
+
+      - name: Run Video Generator
+        run: python main.py
+
+      - name: Upload Video Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-youtube-short
+          path: output/video.mp4
+          retention-days: 1
